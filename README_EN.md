@@ -103,6 +103,14 @@ bash build.sh # Upon execution, locate 'blazehttp' in the 'build' directory
 ./blazehttp -t https://example.org
 ```
 
+By default, BlazeHTTP sends a normal request and an attack probe to infer the WAF's block status code automatically. If the WAF uses a custom block status code, auto-detection is unreliable, or you want every test to use the same fixed verdict, pass `-block-status` to override auto-detection:
+
+```bash
+./blazehttp -t https://example.org -block-status 403
+```
+
+The default is `0` (auto-calibrate). An explicit value must be an HTTP status code between `100` and `599`.
+
 ### GUI Version
 
 The GUI is implemented using [fyne](https://github.com/fyne-io/fyne).

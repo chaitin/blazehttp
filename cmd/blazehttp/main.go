@@ -28,6 +28,7 @@ var (
 	c                 = 10   // default 10 concurrent workers
 	mHost             string // modify host header
 	requestPerSession bool   // send request per session
+	blockStatus       int    // explicitly configured WAF block status code (0 = auto-calibrate)
 )
 
 func init() {
@@ -41,6 +42,7 @@ func init() {
 	flag.IntVar(&timeout, "timeout", 1000, "connection timeout, default 1000 ms")
 	flag.StringVar(&mHost, "H", "", "modify host header")
 	flag.BoolVar(&requestPerSession, "rps", true, "send request per session")
+	flag.IntVar(&blockStatus, "block-status", 0, "override WAF block status code (0 = auto-calibrate)")
 	flag.Parse()
 	if url, err := url.Parse(target); err != nil || url.Scheme == "" || url.Host == "" {
 		fmt.Println("invalid target url, example: http://chaitin.com:9443")
@@ -60,13 +62,21 @@ func main() {
 		addr = u.Host
 	}
 
-	isWaf, blockStatusCode, err := utils.GetWafBlockStatusCode(target, mHost)
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
-	}
-	if !isWaf {
-		fmt.Println("目标网站未开启waf")
+	blockStatusCode := blockStatus
+	if blockStatusCode == 0 {
+		var isWaf bool
+		var err error
+		isWaf, blockStatusCode, err = utils.GetWafBlockStatusCode(target, mHost)
+		if err != nil {
+			fmt.Println(err)
+			os.Exit(1)
+		}
+		if !isWaf {
+			fmt.Println("目标网站未开启waf")
+			os.Exit(1)
+		}
+	} else if blockStatusCode < 100 || blockStatusCode > 599 {
+		fmt.Printf("invalid block status code: %d (expected 100-599)\n", blockStatusCode)
 		os.Exit(1)
 	}
 

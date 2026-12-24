@@ -103,6 +103,14 @@ bash build.sh # 执行后在 build 目录下看到 blazehttp
 ./blazehttp -t https://example.org
 ```
 
+默认会先发送正常请求和攻击探测请求，自动推断 WAF 的拦截状态码。如果 WAF 使用自定义拦截状态码、自动探测不稳定，或希望所有测试固定按同一个状态码判分，可以用 `-block-status` 显式指定，指定后跳过自动探测：
+
+```bash
+./blazehttp -t https://example.org -block-status 403
+```
+
+`-block-status` 默认为 `0`（自动校准）；显式指定时必须是 `100`–`599` 的 HTTP 状态码。
+
 ### GUI 版本
 
 GUI 是基于 [fyne](https://github.com/fyne-io/fyne) 实现。
